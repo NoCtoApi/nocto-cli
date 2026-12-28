@@ -1,10 +1,10 @@
 {
-  "name": "@noctoapi/cli",
+  "name": "@nocto/cli",
   "version": "1.0.0",
   "description": "Command-line client for the Nocto API gateway",
   "type": "module",
   "bin": {
-    "nocto": "./bin/nocto.mjs"
+    "nocto": "bin/nocto.mjs"
   },
   "engines": {
     "node": ">=18"

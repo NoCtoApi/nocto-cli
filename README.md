@@ -5,7 +5,7 @@ Command-line client for the Nocto API gateway (`https://run.noctoapi.com`).
 ## Install
 
 ```bash
-npm install -g github:NoCtoApi/nocto-cli
+npm install -g @nocto/cli
 ```
 
 Or run it without installing:
@@ -14,7 +14,6 @@ Or run it without installing:
 npx github:NoCtoApi/nocto-cli capabilities
 ```
 
-The npm package `@noctoapi/cli` is coming soon; until it is published, install from GitHub as shown above.
 
 Requires Node.js 18 or newer. The CLI uses native `fetch` and has no runtime dependencies.
 
