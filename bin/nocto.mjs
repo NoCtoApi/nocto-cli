@@ -15,6 +15,8 @@ Usage:
   nocto balance
   nocto capabilities [--json]
   nocto run <capability-id> --data '<json>'
+  nocto run <capability-id> --json '<json>'
+  nocto run <capability-id> --input '<text-or-json>'
   nocto run <capability-id> --input-file <path>
   nocto mcp-config
 
@@ -118,31 +120,68 @@ async function capabilities(asJson) {
 function parseRunArgs(argv) {
   const capabilityId = argv[0]
   let data = ''
+  let input = ''
+  let hasInput = false
   let inputFile = ''
   for (let i = 1; i < argv.length; i++) {
-    if (argv[i] === '--data') {
-      data = argv[i + 1] || ''
+    const arg = argv[i]
+    if (arg === '--data' || arg === '--json' || arg === '-d') {
+      data = argv[i + 1] ?? ''
       i++
       continue
     }
-    if (argv[i] === '--input-file') {
-      inputFile = argv[i + 1] || ''
+    if (arg.startsWith('--data=') || arg.startsWith('--json=')) {
+      data = arg.slice(arg.indexOf('=') + 1)
+      continue
+    }
+    if (arg === '--input' || arg === '-i') {
+      input = argv[i + 1] ?? ''
+      hasInput = true
       i++
+      continue
+    }
+    if (arg.startsWith('--input=')) {
+      input = arg.slice(arg.indexOf('=') + 1)
+      hasInput = true
+      continue
+    }
+    if (arg === '--input-file' || arg === '-f') {
+      inputFile = argv[i + 1] ?? ''
+      i++
+      continue
+    }
+    if (arg.startsWith('--input-file=')) {
+      inputFile = arg.slice(arg.indexOf('=') + 1)
     }
   }
-  return { capabilityId, data, inputFile }
+  return { capabilityId, data, input, hasInput, inputFile }
+}
+
+function parseMaybeJson(raw) {
+  const trimmed = raw.trim()
+  if ((trimmed.startsWith('{') && trimmed.endsWith('}')) || (trimmed.startsWith('[') && trimmed.endsWith(']'))) {
+    try {
+      return JSON.parse(trimmed)
+    } catch {
+      return raw
+    }
+  }
+  return raw
 }
 
 async function runCapability(argv) {
-  const { capabilityId, data, inputFile } = parseRunArgs(argv)
+  const { capabilityId, data, input, hasInput, inputFile } = parseRunArgs(argv)
   if (!capabilityId) {
-    throw new Error('Usage: nocto run <capability-id> --data \'<json>\'')
+    throw new Error('Usage: nocto run <capability-id> [--data <json> | --json <json> | --input <text-or-json> | --input-file <path>]')
   }
   let payload = {}
   if (inputFile) {
     payload = JSON.parse(await readFile(inputFile, 'utf8'))
   } else if (data) {
     payload = JSON.parse(data)
+  }
+  if (hasInput && payload.input === undefined) {
+    payload.input = parseMaybeJson(input)
   }
   if (!payload.model) payload.model = capabilityId
 
