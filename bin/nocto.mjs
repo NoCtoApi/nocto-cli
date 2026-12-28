@@ -90,8 +90,31 @@ async function login() {
   stdout.write(`Saved credentials to ${CONFIG_PATH}\n`)
 }
 
+const QUOTA_PER_UNIT = 500000 // 500000 quota = $1.00 (see /api/status quota_per_unit)
+
+function formatUsd(quota) {
+  const n = Number(quota)
+  if (!Number.isFinite(n)) return null
+  return `$${(n / QUOTA_PER_UNIT).toFixed(4)}`
+}
+
 async function balance() {
   const data = await request('/api/usage/token/')
+  const usage = data && typeof data === 'object' && data.data && typeof data.data === 'object' ? data.data : data
+  if (usage && typeof usage === 'object') {
+    if (usage.unlimited_quota) {
+      stdout.write('Balance: unlimited\n')
+    } else if (usage.total_available !== undefined) {
+      stdout.write(`Balance: ${formatUsd(usage.total_available)} (${usage.total_available} quota)\n`)
+    }
+    if (usage.total_used !== undefined) {
+      stdout.write(`Used:    ${formatUsd(usage.total_used)} (${usage.total_used} quota)\n`)
+    }
+    if (usage.total_granted !== undefined) {
+      stdout.write(`Granted: ${formatUsd(usage.total_granted)} (${usage.total_granted} quota)\n`)
+    }
+    stdout.write('\n')
+  }
   stdout.write(`${JSON.stringify(data, null, 2)}\n`)
 }
 
