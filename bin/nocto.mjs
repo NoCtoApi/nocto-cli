@@ -77,8 +77,8 @@ async function login() {
   const rl = createInterface({ input: stdin, output: stdout })
   const config = await readConfig()
   const baseUrl = (
-    await rl.question(`Gateway base URL [${config.baseUrl || 'https://yourdomain.com'}]: `)
-  ).trim() || config.baseUrl || 'https://yourdomain.com'
+    await rl.question(`Gateway base URL [${config.baseUrl || 'https://run.noctoapi.com'}]: `)
+  ).trim() || config.baseUrl || 'https://run.noctoapi.com'
   const apiKey = (await rl.question('API key: ')).trim() || config.apiKey || ''
   rl.close()
   if (!apiKey) {
