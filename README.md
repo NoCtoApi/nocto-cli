@@ -87,6 +87,8 @@ curl --location 'https://run.noctoapi.com/v1/videos/task_xxx/content' \
   --output result.mp4
 ```
 
+Result files are guaranteed to stay available for 72 hours from task completion; after that they may be deleted, so download and store them promptly.
+
 ## Environment variables
 
 - `NOCTO_API_KEY` overrides the saved API key
